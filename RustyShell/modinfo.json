@@ -3,9 +3,11 @@
     "modid": "rustyshell",
     "name": "Rusty Shell",
     "authors": ["Lastelle"],
-    "description": "A mod that aims to add industrial warfare to Vintage Story.",
-    "version": "0.0.13",
+    "contributors": ["sgtjohnson2-hash (1.22 port)"],
+    "description": "A mod that aims to add industrial warfare to Vintage Story. Unofficial 1.22 port of drownedNonsense/RustyShell (GPL-3.0).",
+    "version": "0.0.14",
+    "side": "Universal",
     "dependencies": {
-        "game": ""
+        "game": "1.22.7"
     }
 }

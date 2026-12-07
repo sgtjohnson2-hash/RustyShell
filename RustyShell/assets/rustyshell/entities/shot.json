@@ -1,6 +1,7 @@
 {
 	"code":  "shot",
 	"class": "EntityHighCaliber",
+	"tags": ["inanimate", "projectile"],
 	"variantgroups": [{ "code": "type", "states": ["stone", "round", "explosive", "grape", "canister" ]}],
 	"attributes": { "physics": { "groundDragFactor": 1 }},
 	"hitboxSize": { "x": 0.4, "y": 0.2 },

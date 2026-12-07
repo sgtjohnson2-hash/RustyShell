@@ -19,7 +19,7 @@ namespace RustyShell {
         } // void ..
 
 
-        public override bool isInvertedNetworkFor(BlockPos pos) => propagationDir == BlockFacing.DOWN;
+        public override bool IsInvertedNetworkFor(BlockPos pos) => propagationDir == BlockFacing.DOWN;
 
         private void OnEverySecond(float dt) {
             float speed = this.network == null

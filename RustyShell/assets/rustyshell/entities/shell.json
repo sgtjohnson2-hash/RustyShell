@@ -1,6 +1,7 @@
 {
 	"code":  "shell",
 	"class": "EntityHighCaliber",
+	"tags": ["inanimate", "projectile"],
 	"variantgroups": [{ "code": "type", "states": ["simple", "explosive", "piercing", "shrapnel", "gas" ]}],
 	"attributes": { "physics": { "groundDragFactor": 1 }},
 	"hitboxSize": { "x": 1, "y": 0.4 },
@@ -19,6 +20,6 @@
 	},
 	"server": { "behaviors": [{ "code": "passivephysics" }, { "code": "despawn", "minSeconds": 300 }]},
 	"sounds": {
-		"flying": "sounds/incomingshell"
+		"flying": "rustyshell:sounds/incomingshell"
 	}
 }

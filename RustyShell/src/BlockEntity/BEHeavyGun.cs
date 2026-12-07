@@ -127,9 +127,9 @@ namespace RustyShell {
                             ? EnumGunState.Clean
                             : EnumGunState.Ready;
 
-                    projectile.ServerPos.SetPos(projectilePos);
-                    projectile.ServerPos.Motion.Set(velocity);
-                    projectile.Pos.SetFrom(projectile.ServerPos);
+                    projectile.Pos.SetPos(projectilePos);
+                    projectile.Pos.Motion.Set(velocity);
+                    projectile.Pos.SetFrom(projectile.Pos);
 
 
                     if (projectile is EntityHighCaliber highCaliber) {

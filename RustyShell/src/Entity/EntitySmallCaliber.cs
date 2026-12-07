@@ -30,7 +30,7 @@ namespace RustyShell {
                             Type         = EnumDamageType.PiercingAttack
                         }, 50);
 
-                        entity.SidedPos.Motion.Add(entity.Properties.KnockbackResistance * 0.1f * this.SidedPos.Motion.ToVec3f());
+                        entity.Pos.Motion.Add(entity.Properties.KnockbackResistance * 0.1f * this.Pos.Motion.ToVec3f());
 
                         this.Die();
 
@@ -51,7 +51,7 @@ namespace RustyShell {
 
                     if (this.ImpactSize != 0 && this.Api.Side.IsServer())
                         (this.World as IServerWorldAccessor)?.CreateExplosion(
-                            this.ServerPos.AsBlockPos,
+                            this.Pos.AsBlockPos,
                             EnumBlastType.EntityBlast,
                             GameMath.RoundRandom(this.World.Rand, this.ImpactSize * 0.01f),
                             this.World.Rand.Next(0, this.ImpactSize),

@@ -56,7 +56,7 @@ namespace RustyShell {
                 this.msLaunch         = this.World.ElapsedMilliseconds;
                 this.collisionTestBox = this.SelectionBox.Clone().OmniGrowBy(0.05f);
 
-                this.GetBehavior<EntityBehaviorPassivePhysics>().collisionYExtra = 0f;
+                this.GetBehavior<EntityBehaviorPassivePhysics>().CollisionYExtra = 0f;
 
                 this.entityPartitioning = api.ModLoader.GetModSystem<EntityPartitioning>();
 
@@ -121,7 +121,7 @@ namespace RustyShell {
                     if (this.ShouldDespawn) return;
 
                     bool newStuck = this.Collided
-                        || this.collTester.IsColliding(this.World.BlockAccessor, this.collisionTestBox, this.SidedPos.XYZ)
+                        || this.collTester.IsColliding(this.World.BlockAccessor, this.collisionTestBox, this.Pos.XYZ)
                         || WatchedAttributes.GetBool("stuck");
                     
                     if (this.Api.Side.IsServer() && newStuck != this.stuck) {
@@ -139,8 +139,8 @@ namespace RustyShell {
 
                         this.SetRotation();
 
-                        if (this.Pos.Motion.LengthSq() >= 1 && this.msSinceLaunch >= this.FuseDuration - 1500 && this.Properties.Sounds.TryGetValue("flying", out AssetLocation sound))
-                            this.World.PlaySoundAt(sound, this, null, true, 64, 0.8f );
+                        if (this.Pos.Motion.LengthSq() >= 1 && this.msSinceLaunch >= this.FuseDuration - 1500 && this.Properties.Sounds.TryGetValue("flying", out SoundAttributes sound) && sound.Location != null)
+                            this.World.PlaySoundAt(sound.Location, this, null, true, 64, 0.8f );
 
                     } // if ..
 
@@ -154,7 +154,7 @@ namespace RustyShell {
                     if (this.CheckEntityCollision()) return;
 
                     this.beforeCollided = false;
-                    this.motionBeforeCollide.Set(this.SidedPos.Motion);
+                    this.motionBeforeCollide.Set(this.Pos.Motion);
 
                 } // void ..
 
@@ -167,44 +167,44 @@ namespace RustyShell {
                         case EnumExplosionType.NonExplosive: {
 
                             (this.World as IServerWorldAccessor)?.CreateExplosion(
-                                this.ServerPos.AsBlockPos,
+                                this.Pos.AsBlockPos,
                                 EnumBlastType.EntityBlast,
                                 GameMath.RoundRandom(this.World.Rand, 0.02f),
                                 this.World.Rand.Next(0, 1),
                                 0f
                             ); // ..
 
-                            BlockPos blockPos = (this.ServerPos.XYZ + this.motionBeforeCollide.Normalize()).AsBlockPos;
+                            BlockPos blockPos = (this.Pos.XYZ + this.motionBeforeCollide.Normalize()).AsBlockPos;
 
                             this.World
                                 .BlockAccessor
                                 .GetBlock(blockPos)
-                                .OnBlockExploded(this.World, blockPos, blockPos, EnumBlastType.OreBlast);
+                                .OnBlockExploded(this.World, blockPos, blockPos, EnumBlastType.OreBlast, (this.FiredBy as EntityPlayer)?.PlayerUID);
                             
                             if (this.World.Side.IsServer()) this.Die();
                             break;
 
                         } case EnumExplosionType.Canister : {
 
-                            this.World.DetonateCanister(this.SidedPos.AsBlockPos, this.BlastRadius, this.InjureRadius, this.FiredBy);
+                            this.World.DetonateCanister(this.Pos.AsBlockPos, this.BlastRadius, this.InjureRadius, this.FiredBy);
                             if (this.World.Side.IsServer()) this.Die();
                             break;
                             
                         } case EnumExplosionType.Gas : {
 
-                            this.World.ReleaseGas(this.SidedPos.AsBlockPos, this.InjureRadius, this.AltDamage, this.FiredBy);
+                            this.World.ReleaseGas(this.Pos.AsBlockPos, this.InjureRadius, this.AltDamage, this.FiredBy);
                             if (this.World.Side.IsServer() && this.msSinceCollide > this.Duration) this.Die();
 
                             break;
                         } default : {
                             if (this.World is IServerWorldAccessor serverWorld) {
 
-                                Vec3i center = this.ServerPos.XYZInt;
-                                this.Api.ModLoader.GetModSystem<ScreenshakeToClientModSystem>().ShakeScreen(this.ServerPos.XYZ, this.BlastRadius >> 2, this.BlastRadius << 4);
+                                Vec3i center = this.Pos.XYZInt;
+                                this.Api.ModLoader.GetModSystem<ScreenshakeToClientModSystem>().ShakeScreen(this.Pos.XYZ, this.BlastRadius >> 2, this.BlastRadius << 4);
 
                                 int roundRadius        = (int)MathF.Ceiling(this.BlastRadius);
-                                Cuboidi explosionArea  = new (this.ServerPos.XYZInt - new Vec3i(roundRadius, roundRadius, roundRadius), center + new Vec3i(roundRadius, roundRadius, roundRadius));
-                                List<LandClaim> claims = (this.Api as ICoreServerAPI)?.WorldManager.SaveGame.LandClaims;
+                                Cuboidi explosionArea  = new (this.Pos.XYZInt - new Vec3i(roundRadius, roundRadius, roundRadius), center + new Vec3i(roundRadius, roundRadius, roundRadius));
+                                List<LandClaim> claims = (this.Api as ICoreServerAPI)?.WorldManager.LandClaims;
 
 
                                 foreach (LandClaim landClaim in claims)
@@ -293,7 +293,7 @@ namespace RustyShell {
 
 
                                 serverWorld.CreateExplosion(
-                                    this.ServerPos.AsBlockPos,
+                                    this.Pos.AsBlockPos,
                                     EnumBlastType.RockBlast,
                                     this.BlastRadius,
                                     this.InjureRadius,
@@ -324,7 +324,7 @@ namespace RustyShell {
                     if ((this.World as IServerWorldAccessor)?.CanDamageEntity(this.FiredBy, entity, out bool isFromPlayer) ?? false) {
 
                         this.msCollide = this.World.ElapsedMilliseconds;
-                        this.SidedPos.Motion.Set(Vec3d.Zero);
+                        this.Pos.Motion.Set(Vec3d.Zero);
 
                         if (FiredBy != null) this.Damage *= this.FiredBy.Stats.GetBlended("rangedWeaponsDamage");
 
@@ -336,7 +336,7 @@ namespace RustyShell {
                         }, this.Damage);
 
                         float knockbackResistance = entity.Properties.KnockbackResistance;
-                        entity.SidedPos.Motion.Add(knockbackResistance * this.SidedPos.Motion.X, knockbackResistance * this.SidedPos.Motion.Y, knockbackResistance * this.SidedPos.Motion.Z);
+                        entity.Pos.Motion.Add(knockbackResistance * this.Pos.Motion.X, knockbackResistance * this.Pos.Motion.Y, knockbackResistance * this.Pos.Motion.Z);
 
                         this.Detonate();
 
@@ -369,17 +369,17 @@ namespace RustyShell {
                 /// </summary>
                 public virtual void SetRotation() {
 
-                    float speed        = this.SidedPos.Motion.ToVec3f().Length();
+                    float speed        = this.Pos.Motion.ToVec3f().Length();
                     float inverseSpeed = 1f / speed;
 
                     if (speed > 0.01f) {
 
-                        this.SidedPos.Pitch = 0f;
-                        this.SidedPos.Yaw   = 
-                            GameMath.PI + MathF.Atan2((float)this.SidedPos.Motion.X * inverseSpeed, (float)this.SidedPos.Motion.Z * inverseSpeed)
+                        this.Pos.Pitch = 0f;
+                        this.Pos.Yaw   = 
+                            GameMath.PI + MathF.Atan2((float)this.Pos.Motion.X * inverseSpeed, (float)this.Pos.Motion.Z * inverseSpeed)
                             + GameMath.FastCos((World.ElapsedMilliseconds - msLaunch) / 200f) * 0.03f;
-                        this.SidedPos.Roll =
-                            - MathF.Asin(GameMath.Clamp(-(float)this.SidedPos.Motion.Y * inverseSpeed, -1, 1))
+                        this.Pos.Roll =
+                            - MathF.Asin(GameMath.Clamp(-(float)this.Pos.Motion.Y * inverseSpeed, -1, 1))
                             + GameMath.FastSin((World.ElapsedMilliseconds - msLaunch) / 200f) * 0.03f;
                     } // if ..
                 } // void ..

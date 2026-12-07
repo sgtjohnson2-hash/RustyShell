@@ -9,7 +9,8 @@ namespace RustyShell {
         public override bool HasMechPowerConnectorAt(
             IWorldAccessor world,
             BlockPos pos,
-            BlockFacing face
+            BlockFacing face,
+            BlockMPBase forBlock
         ) {
             if (face == BlockFacing.UP)   return false;
             if (face == BlockFacing.DOWN) return true;
@@ -70,7 +71,7 @@ namespace RustyShell {
                 BEBehaviorMPBase beMechBase = beOwn?.GetBehavior<BEBehaviorMPBase>();
                 BlockPos pos                = blockSel.Position.DownCopy();
 
-                if (world.BlockAccessor.GetBlock(pos) is IMechanicalPowerBlock block && block.HasMechPowerConnectorAt(world, pos, BlockFacing.UP)) {
+                if (world.BlockAccessor.GetBlock(pos) is IMechanicalPowerBlock block && block.HasMechPowerConnectorAt(world, pos, BlockFacing.UP, this)) {
 
                     block.DidConnectAt(world, pos, BlockFacing.UP);
                     connections.Add(BlockFacing.DOWN);

@@ -1,6 +1,6 @@
 {
 	"code":  "clothes",
-	"class": "ItemWearable",
+	"behaviors": [{ "name": "Wearable" }],
 	"variantgroups": [
 		{ "code": "category",  "states": ["face"] },
 		{ "code": "face",      "combine": "SelectiveMultiply", "onVariant": "category", "states": [ "gasmask" ]}

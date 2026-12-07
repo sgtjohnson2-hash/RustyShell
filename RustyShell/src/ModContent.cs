@@ -143,8 +143,13 @@ namespace RustyShell {
                     (e) => !(e.Attributes?.GetBool("isMechanical", false) ?? false) && serverWorld.CanDamageEntity(byEntity, e, out bool _) && room.Contains(e.Pos.AsBlockPos))
                 ) {
 
-                    ItemSlot itemSlot    = (entity as EntityAgent)?.GearInventory?[(int)EnumCharacterDressType.ArmorHead];
-                    ItemWearable gasmask = itemSlot?.Itemstack?.Item as ItemWearable;
+                    // 1.22: GearInventory was removed; worn gear lives in the entity's clothing inventory behavior
+                    InventoryBase gearInv = entity.GetBehavior<EntityBehaviorTexturedClothing>()?.Inventory;
+                    ItemSlot itemSlot     = gearInv != null && gearInv.Count > (int)EnumCharacterDressType.ArmorHead
+                        ? gearInv[(int)EnumCharacterDressType.ArmorHead]
+                        : null;
+                    CollectibleObject gasmask = itemSlot?.Itemstack?.Collectible;
+                    if (gasmask != null && gasmask.GetCollectibleInterface<IWearable>() == null) gasmask = null;
                     float gasStrength    = GameMath.Clamp(damage * (room.CoolingWallCount + room.NonCoolingWallCount) / GameMath.Max(room.ExitCount, 1f), 0f, damage);
 
 
@@ -248,33 +253,33 @@ namespace RustyShell {
                         EntitySmallCaliber projectile = server.ClassRegistry.CreateEntity(type) as EntitySmallCaliber;
                         projectile.FiredBy    = byEntity;
                         projectile.ImpactSize = 4;
-                        projectile.ServerPos.SetPos(pos);
-                        projectile.ServerPos.Motion = new Vec3d(-num * num4, num2, -num * num3) * blastRadius * 0.05f;
-                        projectile.Pos.SetFrom(projectile.ServerPos);
+                        projectile.Pos.SetPos(pos);
+                        projectile.Pos.Motion = new Vec3d(-num * num4, num2, -num * num3) * blastRadius * 0.05f;
+                        projectile.Pos.SetFrom(projectile.Pos);
                         server.SpawnEntity(projectile);
 
                         projectile = server.ClassRegistry.CreateEntity(type) as EntitySmallCaliber;
                         projectile.FiredBy    = byEntity;
                         projectile.ImpactSize = 4;
-                        projectile.ServerPos.SetPos(pos);
-                        projectile.ServerPos.Motion = new Vec3d(num * num4, num2, -num * num3) * blastRadius * 0.05f;
-                        projectile.Pos.SetFrom(projectile.ServerPos);
+                        projectile.Pos.SetPos(pos);
+                        projectile.Pos.Motion = new Vec3d(num * num4, num2, -num * num3) * blastRadius * 0.05f;
+                        projectile.Pos.SetFrom(projectile.Pos);
                         server.SpawnEntity(projectile);
 
                         projectile = server.ClassRegistry.CreateEntity(type) as EntitySmallCaliber;
                         projectile.FiredBy    = byEntity;
                         projectile.ImpactSize = 4;
-                        projectile.ServerPos.SetPos(pos);
-                        projectile.ServerPos.Motion = new Vec3d(num * num4, num2, num * num3) * blastRadius * 0.05f;
-                        projectile.Pos.SetFrom(projectile.ServerPos);
+                        projectile.Pos.SetPos(pos);
+                        projectile.Pos.Motion = new Vec3d(num * num4, num2, num * num3) * blastRadius * 0.05f;
+                        projectile.Pos.SetFrom(projectile.Pos);
                         server.SpawnEntity(projectile);
 
                         projectile = server.ClassRegistry.CreateEntity(type) as EntitySmallCaliber;
                         projectile.FiredBy    = byEntity;
                         projectile.ImpactSize = 4;
-                        projectile.ServerPos.SetPos(pos);
-                        projectile.ServerPos.Motion = new Vec3d(-num * num4, num2, num * num3) * blastRadius * 0.05f;
-                        projectile.Pos.SetFrom(projectile.ServerPos);
+                        projectile.Pos.SetPos(pos);
+                        projectile.Pos.Motion = new Vec3d(-num * num4, num2, num * num3) * blastRadius * 0.05f;
+                        projectile.Pos.SetFrom(projectile.Pos);
                         server.SpawnEntity(projectile);
 
                     } // for ..
