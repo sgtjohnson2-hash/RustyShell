@@ -248,7 +248,7 @@ namespace RustyShell {
                         float num3 = MathF.Cos(yaw);
                         float num4 = MathF.Sin(yaw);
 
-                        EntityProperties type = server.GetEntityType(new AssetLocation("rustyshell:smallcaliber"));
+                        EntityProperties type = server.GetEntityType(new AssetLocation("rustyshell122:smallcaliber"));
 
                         EntitySmallCaliber projectile = server.ClassRegistry.CreateEntity(type) as EntitySmallCaliber;
                         projectile.FiredBy    = byEntity;

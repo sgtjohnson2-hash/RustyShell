@@ -31,9 +31,10 @@ namespace RustyShell {
 
             public override void OnLoaded(ICoreAPI api) {
                 base.OnLoaded(api);
-                if (api is ICoreClientAPI client)
-                    client.Tesselator.TesselateShape(this.block, client.TesselatorManager.GetCachedShape(this.block.Shape.Base), out this.BaseMesh);
-                    
+                if (api is ICoreClientAPI client) {
+                    Shape baseShape = ShapeUtil.GetBlockShape(client, this.block);
+                    if (baseShape != null) client.Tesselator.TesselateShape(this.block, baseShape, out this.BaseMesh);
+                } // if ..
             } // void ..
 
 

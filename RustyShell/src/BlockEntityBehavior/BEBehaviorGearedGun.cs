@@ -41,7 +41,7 @@ namespace RustyShell {
             ) {
 
                 base.Initialize(api, properties);
-                if (this.Api is ICoreClientAPI client) {
+                if (this.Api is ICoreClientAPI client && this.Behavior?.BarrelMesh != null) {
 
                     this.renderer = new GearedGunRenderer(client, this.Behavior.BarrelMesh, this.Blockentity, this.Blockentity.Pos, this.Behavior.BarrelAnchor);
                     

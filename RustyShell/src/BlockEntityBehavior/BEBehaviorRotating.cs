@@ -38,7 +38,7 @@ namespace RustyShell {
             ) {
 
                 base.Initialize(api, properties);
-                if (this.Api is ICoreClientAPI client) {
+                if (this.Api is ICoreClientAPI client && this.behavior?.BaseMesh != null) {
 
                     this.renderer = new OrientableRenderer(client, this.behavior.BaseMesh, this.Blockentity, this.Pos);
                     client.Event.RegisterRenderer(this.renderer, EnumRenderStage.Opaque, "orientable");

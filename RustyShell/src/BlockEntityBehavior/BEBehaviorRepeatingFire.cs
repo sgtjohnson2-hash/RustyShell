@@ -41,7 +41,7 @@ namespace RustyShell {
 
             public override void Initialize(ICoreAPI api, JsonObject properties) {
                 base.Initialize(api, properties);
-                if (this.Api is ICoreClientAPI client) {
+                if (this.Api is ICoreClientAPI client && this.behavior?.RotatingBarrelMesh != null) {
 
                     this.renderer = new RotatingBarrelRenderer(client, this.behavior.RotatingBarrelMesh, this.Blockentity, this.Blockentity.Pos, new Vec3f(0.5f, 1f, 0.5f), new Vec3f(0.5f, 2.3f / 16f, 0.5f));
                     

@@ -68,7 +68,7 @@ namespace RustyShell {
                     BlockBehaviorLoadableGun.LanyardStacks = ObjectCacheUtil.GetOrCreate(client, "lanyardStacks", delegate {
 
                         List<ItemStack> lanyardStacks = new ();
-                        foreach (Item item in api.World.SearchItems(new AssetLocation("rustyshell:lanyard-*")))
+                        foreach (Item item in api.World.SearchItems(new AssetLocation("rustyshell122:lanyard-*")))
                             lanyardStacks.AddRange(item.GetHandBookStacks(client));
 
                         return lanyardStacks.ToArray();

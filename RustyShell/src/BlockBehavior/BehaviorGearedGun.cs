@@ -223,14 +223,17 @@ namespace RustyShell {
 
                     if (world.Side.IsClient()) {
 
-                        Shape shape = (world.Api as ICoreClientAPI)
-                            .TesselatorManager
-                            .GetCachedShape(this.block.Shape.Base);
+                        ICoreAPI       api                 = world.Api;
+                        Shape          shape               = ShapeUtil.GetBlockShape(api, this.block);
+                        ITesselatorAPI mesher              = ((ICoreClientAPI)api).Tesselator;
+                        ShapeElement   barrelElement       = ShapeUtil.GetElement(api, shape, barrelOriginElementCode, this.block.Code.ToString());
+                        Shape          barrel              = ShapeUtil.GetShape(api, barrelShapePath, this.block.Code);
+                        ShapeElement   barrelOriginElement = ShapeUtil.GetElement(api, barrel, barrelOriginElementCode, barrelShapePath);
 
-                        ITesselatorAPI mesher              = ((ICoreClientAPI)world.Api).Tesselator;
-                        ShapeElement   barrelElement       = shape.GetElementByName(barrelOriginElementCode);
-                        Shape          barrel              = Shape.TryGet(world.Api, barrelShapePath + ".json");
-                        ShapeElement   barrelOriginElement = barrel.GetElementByName(barrelOriginElementCode);
+                        if (barrelElement == null || barrelOriginElement == null) {
+                            api.Logger.Error("[rustyshell] Barrel of {0} will not render", this.block.Code);
+                            return;
+                        } // if ..
 
                         mesher.TesselateShape(this.block, barrel, out this.BarrelMesh);
 

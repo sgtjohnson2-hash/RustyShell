@@ -29,7 +29,7 @@ namespace RustyShell {
                 base.Initialize(api, properties);
                 if (this.Api.Side.IsClient())
                     this.RamrodSound ??= ((IClientWorldAccessor)api.World).LoadSound(new SoundParams() {
-                        Location        = new AssetLocation("rustyshell:sounds/ramrod"),
+                        Location        = new AssetLocation("rustyshell122:sounds/ramrod"),
                         ShouldLoop      = false,
                         Position        = this.Pos.ToVec3f().Add(0.5f, 0.25f, 0.5f),
                         DisposeOnFinish = false,
