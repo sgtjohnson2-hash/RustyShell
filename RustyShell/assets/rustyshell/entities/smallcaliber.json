@@ -6,7 +6,7 @@
 	"hitboxSize": { "x": 0.75, "y": 0.5 },
 	"client": {
 		"renderer":  "Shape",
-		"shape":     { "base": "game:entity/bullet" },
+		"shape":     { "base": "rustyshell:entity/bullet" },
 		"behaviors": [{ "code": "passivephysics" }, { "code": "interpolateposition" }]
 	},
 	"server": { "behaviors": [{ "code": "passivephysics" }, { "code": "despawn", "minSeconds": 300 }]},
