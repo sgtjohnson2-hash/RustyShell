@@ -35,7 +35,7 @@ namespace RustyShell {
             ) {
 
                 base.Initialize(properties, api, InChunkIndex3d);
-                this.GetBehavior<EntityBehaviorPassivePhysics>().collisionYExtra = 0f;
+                this.GetBehavior<EntityBehaviorPassivePhysics>().CollisionYExtra = 0f;
 
                 this.collisionTestBox   = this.CollisionBox.Clone().OmniGrowBy(0.05f);
                 this.entityPartitioning = api.ModLoader.GetModSystem<EntityPartitioning>();
@@ -56,7 +56,7 @@ namespace RustyShell {
                     if (this.ShouldDespawn) return;
 
                     bool newStuck = this.Collided
-                        || this.collTester.IsColliding(this.World.BlockAccessor, this.collisionTestBox, this.SidedPos.XYZ)
+                        || this.collTester.IsColliding(this.World.BlockAccessor, this.collisionTestBox, this.Pos.XYZ)
                         || WatchedAttributes.GetBool("stuck");
                     
                     base.OnGameTick(deltaTime);
@@ -76,7 +76,7 @@ namespace RustyShell {
 
                     if (this.CheckEntityCollision()) return;
 
-                    this.motionBeforeCollide.Set(this.SidedPos.Motion);
+                    this.motionBeforeCollide.Set(this.Pos.Motion);
 
                 } // void ..
 
@@ -88,7 +88,7 @@ namespace RustyShell {
                 public override bool ShouldReceiveDamage(DamageSource damageSource, float damage) => false;
                 public override void OnCollided() {
                     this.IsColliding();
-                    this.motionBeforeCollide.Set(this.SidedPos.Motion);
+                    this.motionBeforeCollide.Set(this.Pos.Motion);
                 } // void ..
 
 
@@ -108,10 +108,10 @@ namespace RustyShell {
                 /// <returns></returns>
                 protected bool CheckEntityCollision() {
 
-                    if (this.Api.Side.IsClient() || this.ServerPos.Motion == Vec3d.Zero) return false;
+                    if (this.Api.Side.IsClient() || this.Pos.Motion == Vec3d.Zero) return false;
 
-                    Cuboidf projectileBox = this.SelectionBox.Translate(this.ServerPos.XYZFloat);
-                    Vec3f   motion        = this.ServerPos.Motion.ToVec3f();
+                    Cuboidf projectileBox = this.SelectionBox.Translate(this.Pos.XYZFloat);
+                    Vec3f   motion        = this.Pos.Motion.ToVec3f();
 
                     if (float.IsNegative(motion.X)) projectileBox.X1 += 1.5f * motion.X;
                     else                            projectileBox.X2 += 1.5f * motion.X;
@@ -121,10 +121,10 @@ namespace RustyShell {
                     else                            projectileBox.Z2 += 1.5f * motion.Z;
 
 
-                    return this.entityPartitioning.GetNearestInteractableEntity(this.SidedPos.XYZ, 5f, (e) => {
+                    return this.entityPartitioning.GetNearestInteractableEntity(this.Pos.XYZ, 5f, (e) => {
 
                         if (e.EntityId == this.EntityId) return true;
-                        if (e.SelectionBox.ToDouble().Translate(e.ServerPos.XYZ).IntersectsOrTouches(projectileBox.ToDouble())) {
+                        if (e.SelectionBox.ToDouble().Translate(e.Pos.XYZ).IntersectsOrTouches(projectileBox.ToDouble())) {
 
                             this.ImpactOnEntity(e);
                             return false;

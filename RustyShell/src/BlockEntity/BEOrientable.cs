@@ -89,7 +89,8 @@ namespace RustyShell {
                 public void LoadOrCreateMesh() {
                     if (this.Api.Side.IsClient()) {
 
-                        Shape shape = (Api as ICoreClientAPI).TesselatorManager.GetCachedShape(this.Block.Shape.Base);
+                        Shape shape = ShapeUtil.GetBlockShape(this.Api, this.Block);
+                        if (shape == null) return;
                         (Api as ICoreClientAPI).Tesselator.TesselateShape(this.Block, shape, out MeshData mesh);
                         this.Block.Shape.Overlays = System.Array.Empty<CompositeShape>();
                         this.ownMesh = mesh.Clone().Rotate(new Vec3f(0.5f, 0f, 0.5f), 0f, this.Orientation, 0f);

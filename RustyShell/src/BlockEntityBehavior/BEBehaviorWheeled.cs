@@ -26,7 +26,7 @@ namespace RustyShell {
             ) {
 
                 base.Initialize(api, properties);
-                if (this.Api is ICoreClientAPI client) {
+                if (this.Api is ICoreClientAPI client && this.behavior?.WheelMesh != null) {
 
                     this.renderers.Item1 = new WheelRenderer(client, this.behavior.WheelMesh, this.Blockentity, this.Blockentity.Pos, this.behavior.WheelAnchors.Item1, EnumRotDirection.Counterclockwise);
                     this.renderers.Item2 = new WheelRenderer(client, this.behavior.WheelMesh, this.Blockentity, this.Blockentity.Pos, this.behavior.WheelAnchors.Item2, EnumRotDirection.Clockwise);

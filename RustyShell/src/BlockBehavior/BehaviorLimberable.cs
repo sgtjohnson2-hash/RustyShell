@@ -129,9 +129,9 @@ namespace RustyShell {
 
                             if (EntityLimber.HasNearbyDraftEntities(world, type, limberPos)) {
 
-                                entity.ServerPos.SetPos(limberPos);
-                                entity.ServerPos.Yaw = orientable?.Orientation ?? 0f;
-                                entity.Pos.SetFrom(entity.ServerPos);
+                                entity.Pos.SetPos(limberPos);
+                                entity.Pos.Yaw = orientable?.Orientation ?? 0f;
+                                entity.Pos.SetFrom(entity.Pos);
 
                                 world.SpawnEntity(entity);
                                 world.BlockAccessor.SetBlock(0, blockSel.Position);

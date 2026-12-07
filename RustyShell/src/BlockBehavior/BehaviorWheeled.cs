@@ -28,7 +28,7 @@ namespace RustyShell {
             public override void Initialize(JsonObject properties) {
 
                 base.Initialize(properties);
-                this.wheelShapePath         = properties["wheelShapePath"].AsString("shapes/block/wood/wheel/spoked");
+                this.wheelShapePath         = properties["wheelShapePath"].AsString("game:shapes/block/legacy/wheel/spoked"); // 1.22 moved vanilla wagon wheels to block/legacy/
                 this.wheelOriginElementCode = properties["wheelOriginElementCode"].AsString("RimMover");
 
             } // void ..
@@ -58,18 +58,21 @@ namespace RustyShell {
 
                     if (world.Api.Side.IsClient()) {
 
-                        Shape shape = (world.Api as ICoreClientAPI)
-                            .TesselatorManager
-                            .GetCachedShape(this.block.Shape.Base);
-
-                        ITesselatorAPI mesher        = ((ICoreClientAPI)world.Api).Tesselator;
+                        ICoreAPI api                 = world.Api;
+                        Shape shape                  = ShapeUtil.GetBlockShape(api, this.block);
+                        ITesselatorAPI mesher        = ((ICoreClientAPI)api).Tesselator;
                         ShapeElement[] wheelElements = new ShapeElement[2] {
-                            shape.GetElementByName(wheelOriginElementCode + variant1),
-                            shape.GetElementByName(wheelOriginElementCode + variant2)
+                            ShapeUtil.GetElement(api, shape, wheelOriginElementCode + variant1, this.block.Code.ToString()),
+                            ShapeUtil.GetElement(api, shape, wheelOriginElementCode + variant2, this.block.Code.ToString())
                         }; // ..
 
-                        Shape        wheel              = Shape.TryGet(world.Api, wheelShapePath + ".json");
-                        ShapeElement wheelOriginElement = wheel.GetElementByName(wheelOriginElementCode);
+                        Shape        wheel              = ShapeUtil.GetShape(api, wheelShapePath, this.block.Code);
+                        ShapeElement wheelOriginElement = ShapeUtil.GetElement(api, wheel, wheelOriginElementCode, wheelShapePath);
+
+                        if (wheelElements[0] == null || wheelElements[1] == null || wheelOriginElement == null) {
+                            api.Logger.Error("[rustyshell] Wheels of {0} will not render", this.block.Code);
+                            return;
+                        } // if ..
 
                         mesher.TesselateShape(this.block, wheel, out this.WheelMesh);
 

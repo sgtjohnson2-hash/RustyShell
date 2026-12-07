@@ -24,7 +24,7 @@ namespace RustyShell {
             /// </summary>
             public float MoveSpeed => (this.DraftingLimber is EntityLimber e)
                 ? GameMath.Min(e.MoveSpeed,                             (float)e.GetWalkSpeedMultiplier())
-                : GameMath.Min(this.SidedPos.Motion.ToVec3f().Length(), (float)this.GetWalkSpeedMultiplier());
+                : GameMath.Min(this.Pos.Motion.ToVec3f().Length(), (float)this.GetWalkSpeedMultiplier());
 
 
 
@@ -65,7 +65,7 @@ namespace RustyShell {
 
 
                     Entity[] entities = this.World.GetEntitiesAround(
-                        this.SidedPos.XYZ,
+                        this.Pos.XYZ,
                         EntityLimber.SEARCH_RADIUS, EntityLimber.SEARCH_RADIUS,
                         (e) => e != this
                             && !e.WatchedAttributes.GetBool("isDraftingLimber", false)
@@ -104,30 +104,30 @@ namespace RustyShell {
                     if (this.DraftEntityLeader != null && !(this.requiresSideEntity ^ this.DraftEntitySide != null)) {
                         if (this.DraftEntitySide != null) {
 
-                            this.DraftEntitySide.SidedPos.SetPos(this.DraftEntityLeader.SidedPos.HorizontalAheadCopy(1));
-                            this.DraftEntitySide.SidedPos.SetAngles(this.DraftEntityLeader.SidedPos);
-                            this.DraftEntitySide.SidedPos.Motion = this.DraftEntityLeader.SidedPos.Motion;
+                            this.DraftEntitySide.Pos.SetPos(this.DraftEntityLeader.Pos.HorizontalAheadCopy(1));
+                            this.DraftEntitySide.Pos.SetAngles(this.DraftEntityLeader.Pos);
+                            this.DraftEntitySide.Pos.Motion = this.DraftEntityLeader.Pos.Motion;
 
                             if (!this.DraftEntitySide.Alive) this.DraftEntitySide = null;
 
                         } // if ..
 
 
-                        this.SidedPos.Motion = this.DraftEntityLeader.SidedPos.XYZ + new Vec3d(
-                              GameMath.Cos(this.DraftEntityLeader.SidedPos.Yaw) * (this.requiresSideEntity ? 0.5 : 0)
-                            - GameMath.Cos(this.DraftEntityLeader.SidedPos.Yaw + GameMath.PIHALF) * this.offset,
+                        this.Pos.Motion = this.DraftEntityLeader.Pos.XYZ + new Vec3d(
+                              GameMath.Cos(this.DraftEntityLeader.Pos.Yaw) * (this.requiresSideEntity ? 0.5 : 0)
+                            - GameMath.Cos(this.DraftEntityLeader.Pos.Yaw + GameMath.PIHALF) * this.offset,
                              0,
-                            - GameMath.Sin(this.DraftEntityLeader.SidedPos.Yaw) * (this.requiresSideEntity ? 0.5 : 0)
-                            + GameMath.Sin(this.DraftEntityLeader.SidedPos.Yaw + GameMath.PIHALF) * this.offset
-                        ) - this.SidedPos.XYZ; // ..
+                            - GameMath.Sin(this.DraftEntityLeader.Pos.Yaw) * (this.requiresSideEntity ? 0.5 : 0)
+                            + GameMath.Sin(this.DraftEntityLeader.Pos.Yaw + GameMath.PIHALF) * this.offset
+                        ) - this.Pos.XYZ; // ..
 
 
                         float speed = this.MoveSpeed;
-                        if (this.DraftEntityLeader.SidedPos.Motion.LengthSq() > speed)
+                        if (this.DraftEntityLeader.Pos.Motion.LengthSq() > speed)
                             if (this.DraftEntityLeader is EntityAgent agent)
                                 agent.ServerControls.WalkVector = agent.ServerControls.WalkVector.Normalize() * speed;
 
-                        this.SidedPos.Yaw = this.DraftEntityLeader.SidedPos.Yaw;
+                        this.Pos.Yaw = this.DraftEntityLeader.Pos.Yaw;
                         
 
                         if (this.World.Side.IsClient()) {
@@ -197,12 +197,12 @@ namespace RustyShell {
 
                 public override double GetWalkSpeedMultiplier(double groundDragFactor = 0.3) {
 
-                    int y1 = (int)(this.SidedPos.Y - 0.05f);
-                    int y2 = (int)(this.SidedPos.Y + 0.01f);
+                    int y1 = (int)(this.Pos.Y - 0.05f);
+                    int y2 = (int)(this.Pos.Y + 0.01f);
 
-                    Block belowBlock = this.World.BlockAccessor.GetBlock((int)this.SidedPos.X, y1, (int)this.SidedPos.Z);
+                    Block belowBlock = this.World.BlockAccessor.GetBlock(new BlockPos((int)this.Pos.X, y1, (int)this.Pos.Z, this.Pos.Dimension));
 
-                    this.insidePos.Set((int)this.SidedPos.X, y2, (int)this.SidedPos.Z);
+                    this.insidePos.Set((int)this.Pos.X, y2, (int)this.Pos.Z);
                     this.insideBlock = this.World.BlockAccessor.GetBlock(this.insidePos);
 
                     float multiplier = 1f / (this.Properties.Weight * 0.002f);

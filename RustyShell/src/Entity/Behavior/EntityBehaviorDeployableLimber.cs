@@ -90,7 +90,7 @@ namespace RustyShell {
                     if (this.entity.Alive)
                         if (this.deployedBlock is Block deployedBlock) {
 
-                            if (this.entity.World.BlockAccessor.GetBlock(this.entity.ServerPos.AsBlockPos).Replaceable < 6000)
+                            if (this.entity.World.BlockAccessor.GetBlock(this.entity.Pos.AsBlockPos).Replaceable < 6000)
                                 return false;
 
                             this.entity.World.Logger.Chat(this.entity.WatchedAttributes.GetLong("draftEntityLeaderId").ToString() + " " + this.entity.WatchedAttributes.GetLong("draftEntitySideId").ToString());
@@ -105,8 +105,8 @@ namespace RustyShell {
                             
                             this.entity.World.PlaySoundAt(new AssetLocation("game:sounds/effect/anvilmergehit"), byEntity);
 
-                            this.entity.World.BlockAccessor.SetBlock(deployedBlock.BlockId, this.entity.ServerPos.AsBlockPos);
-                            (this.entity.World.BlockAccessor.GetBlockEntity(this.entity.ServerPos.AsBlockPos) as IOrientable).ChangeOrientation(this.entity.ServerPos.Yaw);
+                            this.entity.World.BlockAccessor.SetBlock(deployedBlock.BlockId, this.entity.Pos.AsBlockPos);
+                            (this.entity.World.BlockAccessor.GetBlockEntity(this.entity.Pos.AsBlockPos) as IOrientable).ChangeOrientation(this.entity.Pos.Yaw);
                             this.entity.Die(EnumDespawnReason.Removed);
 
                             return true;

@@ -38,7 +38,7 @@ namespace RustyShell {
                 base.OnLoaded(api);
                 if (api is ICoreClientAPI client)
                     BlockBehaviorMuzzleLoading.RamrodStack = ObjectCacheUtil.GetOrCreate(client, "ramrodStack", delegate {
-                        return new ItemStack[1] { new (client.World.GetItem(new AssetLocation("rustyshell:ramrod"))) };
+                        return new ItemStack[1] { new (client.World.GetItem(new AssetLocation("rustyshell122:ramrod"))) };
                     }); // ..
             } // void ..
 
